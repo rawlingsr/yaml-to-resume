@@ -98,7 +98,22 @@ describe("<Resume>", () => {
 
   it("renders skill keywords", () => {
     const markup = html(<Resume resume={resume} sections={["skills"]} />);
+    expect(markup).toContain('<ul class="resume-skill-list-keywords"><li>Languages<ul class="resume-skill-keywords">');
     expect(markup).toContain("<li>TypeScript</li><li>Rust</li>");
+  });
+
+  it("renders a list of skill names as a grid", () => {
+    const flat = normalizeResume({ skills: ["TypeScript", "Git"] });
+    expect(html(<Resume resume={flat} sections={["skills"]} />)).toBe(
+      '<div class="resume"><article class="resume-skills"><h2>Skills</h2>' +
+      '<ul class="resume-skill-list"><li>TypeScript</li><li>Git</li></ul></article></div>',
+    );
+  });
+
+  it("renders a mixed list as groups, names without keywords on their own", () => {
+    const mixed = normalizeResume({ skills: ["Git", { name: "Languages", keywords: ["TypeScript"] }] });
+    const markup = html(<Resume resume={mixed} sections={["skills"]} />);
+    expect(markup).toContain('<ul class="resume-skill-list-keywords"><li>Git</li><li>Languages<ul');
   });
 });
 

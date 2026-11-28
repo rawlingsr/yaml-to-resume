@@ -45,7 +45,7 @@ The fields:
 | `companies` | List of jobs: `name`, `location`, `website`, `description`, `dates_worked`, `positions`. |
 | `companies[].positions` | `title`, `description`, `achievements` (list), optional `dates_worked`. |
 | `schools` | `name`, `degree`, `description`, `website`, `graduation_date`, optional `still_attending: true` (Graduation date shown as "(Expected)"). |
-| `skills` | List of groups: `name` and `keywords` (list). |
+| `skills` | A list of skill names, or a list of groups with `name` and `keywords` (list). See **Skills** below. |
 | `certifications` | Optional list: `name`, plus optional `issuer`, `date` (written like other dates, e.g. `2017-05-18`, `2017-05`, or `2017`; only the year is shown) and `url` (a full `http` or `https` link, such as a verification page, which makes the name a link). |
 
 **Dates** are written `YYYY-MM`, e.g. `2023-11`. A year on its own (`2016`) or a full date (`2023-11-15`) also works. Other formats, like `June 2016` or `11/2023`, are errors rather than guesses.
@@ -53,6 +53,24 @@ The fields:
 - `dates_worked: [2021-03, 2023-11]` second date is interpreted as the end of a date range.
 - `dates_worked: [2021-03]` or `[2021-03, null]` means "from specified date to Present".
 - **To hide a company** without deleting it, leave out its `dates_worked`.
+
+**Skills** come in two forms. A list of names renders as a grid:
+
+```yaml
+skills: [TypeScript, React, Node.js, Git, Docker]
+```
+
+Groups render each name followed by its keywords:
+
+```yaml
+skills:
+  - name: Languages
+    keywords: [TypeScript, JavaScript, SQL]
+  - name: Tools
+    keywords: [Git, Docker]
+```
+
+Pick one form per resume. In a list that mixes the two, a plain name renders as a group with no keywords.
 
 **Lists** (`companies`, `positions`, `achievements`, `schools`, `skills`, `keywords`, `certifications`) must be YAML lists, written as `- item` lines or `[a, b]`. A single string where a list belongs is an error, so a forgotten `-` fails when the resume loads instead of breaking the page. Text fields can be written as numbers (handy for a phone number), but not as nested `key: value` pairs.
 
@@ -150,7 +168,7 @@ From `yaml-to-resume/react`:
 - **`<Resume resume sections? className? introHeadingClassName?>`** renders the body. `sections` sets the order and which sections appear: any of `"intro"`, `"education"`, `"experience"`, `"skills"`, `"certifications"` (default: all five, in that order). A section whose list is empty (and the intro, when there's no summary or objective) renders nothing.
 - **`<ResumeHeader name target_position? contact_info? logo? homeHref? renderIcon?>`** shows your name, title and contact links. `logo` is any React node (e.g. your `<Image>`); `homeHref` is where the name links (default `/`); pass `homeHref={null}` for no link, e.g. on a cover letter.
 - **`<ContactLinks info renderIcon?>`** shows just the contact links, e.g. for a contact page.
-- The sections on their own: `Introduction`, `Experience`, `Education`, `Skills`, `SkillsWithKeywords` and `Certifications`.
+- The sections on their own: `Introduction`, `Experience`, `Education`, `Skills` and `Certifications`.
 
 **Icons:** the package ships no icon set. Pass `renderIcon` to `<ResumeHeader>` or `<ContactLinks>` to add your own:
 
@@ -168,7 +186,7 @@ From `yaml-to-resume/react`:
 - `.resume-header`, `.resume-header-home`, `.resume-header-links`
 - `.resume-company`, `.resume-company-header`, `.resume-position`, `.resume-position-header`
 - `.resume-education`, `.resume-school-header`
-- `.resume-skills`, `.resume-skill-list-keywords`, `.resume-skill-keywords`
+- `.resume-skills`, `.resume-skill-list` (names), `.resume-skill-list-keywords`, `.resume-skill-keywords` (groups)
 - `.resume-certifications`, `.resume-certification-list`
 - `.resume-contact`, `.resume-contact-btn`, `.resume-contact-text`
 - `.resume-description`

@@ -188,9 +188,29 @@ describe("getSkills", () => {
     expect(skills(undefined)).toEqual([]);
   });
 
-  it("passes skills through unchanged", () => {
+  it("passes skill groups through unchanged", () => {
     const input = [{ name: "TypeScript", keywords: ["React"] }];
     expect(skills(input)).toEqual(input);
+  });
+
+  it("turns plain names (strings or numbers) into skills with no keywords", () => {
+    expect(skills(["TypeScript", 2024])).toEqual([
+      { name: "TypeScript", keywords: [] },
+      { name: "2024", keywords: [] },
+    ]);
+  });
+
+  it("accepts names and groups in one list", () => {
+    expect(skills(["Git", { name: "Languages", keywords: ["TypeScript"] }])).toEqual([
+      { name: "Git", keywords: [] },
+      { name: "Languages", keywords: ["TypeScript"] },
+    ]);
+  });
+
+  it("throws for a nested list, naming the entry", () => {
+    expect(() => skills(["Git", ["TypeScript", "React"]])).toThrow(
+      /Invalid skill #2: .* Expected a skill name or a group with name and keywords/,
+    );
   });
 });
 

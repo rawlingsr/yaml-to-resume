@@ -58,7 +58,7 @@ src/types.ts      # School, Skill, Certification, Company, Position, ContactInfo
 src/normalize.ts  # asList/asMapping/asText/asUrl shape checks, parseDate, parseDatesWorked, parseHttpUrl, deepMerge, getters, normalizeResume
 src/parse.ts      # parseResumeYaml(text, overrideText?): YAML → merged RawResume
 src/format.ts     # monthYear, formatDateRange, contactLinks (contact URL rules + validation)
-src/react/        # "./react" entry: Resume, ResumeHeader, ContactLinks, Introduction, Education, Experience, Skills(WithKeywords), Certifications
+src/react/        # "./react" entry: Resume, ResumeHeader, ContactLinks, Introduction, Education, Experience, Skills, Certifications
 src/styles.css    # "./styles.css" entry: optional default styles for the components, incl. print page breaks
 test/             # tests + fixtures (see Tests)
 examples/         # resume.yaml + resume.override.yaml: fictional template users copy; shipped and tested
@@ -77,7 +77,9 @@ dist/             # build output, gitignored
 - Shape checks (`asList`, `asMapping`, `asText`, `asUrl` in `normalize.ts`) run in every getter, so a typo fails at
   load time with an error naming the field instead of crashing a render:
   - Lists (`schools`, `skills`, `keywords`, `companies`, `positions`, `achievements`, `certifications`): missing or
-    `null` → `[]`; anything else that isn't a list throws. Each entry must be a mapping.
+    `null` → `[]`; anything else that isn't a list throws. Each entry must be a mapping, except in `skills`, where
+    an entry may also be a plain name (text) that becomes `{ name, keywords: [] }`. `<Skills>` renders a grid
+    (`.resume-skill-list`) when no entry has keywords, and groups otherwise.
   - Text fields accept a string, number, or boolean (stored as a string; a phone number often parses as a number);
     a mapping or list throws. Missing text becomes `""` (`undefined` for optional fields).
   - Company and school `website`: a full http(s) URL, or a bare domain that gets `https://`; any other scheme

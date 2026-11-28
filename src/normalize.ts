@@ -157,9 +157,17 @@ export function getSchools({ schools }: { schools?: unknown }): School[] {
   });
 }
 
+// An entry is either a skill name (`- TypeScript`), which becomes a skill with no keywords, or a
+// group with a name and keywords.
 export function getSkills({ skills }: { skills?: unknown }): Skill[] {
   return asList(skills, "skills").map((entry, index) => {
-    const raw = asMapping(entry, `skill group #${index + 1}`);
+    if (!isPlainObject(entry)) {
+      if (Array.isArray(entry)) {
+        invalid(`skill #${index + 1}`, entry, "Expected a skill name or a group with name and keywords.");
+      }
+      return { name: asText(entry, `skill #${index + 1}`) ?? "", keywords: [] };
+    }
+    const raw = entry;
     const owner = entryLabel("skill group", raw.name, index);
     const skill: Skill = {
       name: asText(raw.name, `name for ${owner}`) ?? "",
