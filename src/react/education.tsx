@@ -2,6 +2,9 @@ import { monthYear } from "../format";
 import type { School } from "../types";
 
 export function Education({ schools }: { schools: School[] }) {
+  if (schools.length === 0) {
+    return null;
+  }
   return (
     <article className="resume-education">
       <h2>Education</h2>
@@ -14,7 +17,7 @@ function Institution({ school }: { school: School }) {
   return (
     <section>
       <h3 className="resume-school-header">
-        <a href={school.website}>{school.name}</a>
+        {school.website ? <a href={school.website}>{school.name}</a> : school.name}
         <span>
           {school.still_attending ? "(Expected) " : null}
           <time dateTime={school.graduation_date.toISOString()}>

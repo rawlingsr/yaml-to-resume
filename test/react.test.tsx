@@ -78,6 +78,20 @@ describe("<Resume>", () => {
     expect(markup).not.toContain("Hidden Co");
   });
 
+  it("renders nothing for empty education, experience, and skills", () => {
+    const empty = { ...resume, schools: [], companies: [], skills: [] };
+    expect(html(<Resume resume={empty} sections={["education", "experience", "skills"]} />))
+      .toBe('<div class="resume"></div>');
+  });
+
+  it("links a school's name only when it has a website", () => {
+    expect(html(<Resume resume={resume} sections={["education"]} />))
+      .toContain('<h3 class="resume-school-header">Sample U<span>');
+    const linked = { ...resume, schools: [{ ...resume.schools[0], website: "https://sample-u.example" }] };
+    expect(html(<Resume resume={linked} sections={["education"]} />))
+      .toContain('<h3 class="resume-school-header"><a href="https://sample-u.example">Sample U</a><span>');
+  });
+
   it("marks a school still being attended as Expected", () => {
     expect(html(<Resume resume={resume} sections={["education"]} />)).toContain("(Expected) <time");
   });
@@ -162,6 +176,12 @@ describe("<ResumeHeader>", () => {
     expect(markup).toContain('<a href="/home" class="resume-header-home"><img src="/logo.png" alt="logo"/>');
     expect(markup).toContain("<h1>Sample Person</h1><h2>Developer</h2>");
     expect(markup).toContain("GitHub Profile: sample");
+  });
+
+  it("shows the name without a link when homeHref is null", () => {
+    const markup = html(<ResumeHeader name="A" homeHref={null} />);
+    expect(markup).toContain('<div class="resume-header-home"><div><h1>A</h1></div></div>');
+    expect(markup).not.toContain("<a");
   });
 
   it("leaves out the position heading when there is none", () => {

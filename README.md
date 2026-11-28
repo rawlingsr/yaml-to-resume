@@ -147,8 +147,8 @@ import "yaml-to-resume/styles.css";
 
 From `yaml-to-resume/react`:
 
-- **`<Resume resume sections? className? introHeadingClassName?>`** renders the body. `sections` sets the order and which sections appear: any of `"intro"`, `"education"`, `"experience"`, `"skills"`, `"certifications"` (default: all five, in that order). The certifications section renders nothing when the list is empty.
-- **`<ResumeHeader name target_position? contact_info? logo? homeHref? renderIcon?>`** shows your name, title and contact links. `logo` is any React node (e.g. your `<Image>`); `homeHref` is where the name links (default `/`).
+- **`<Resume resume sections? className? introHeadingClassName?>`** renders the body. `sections` sets the order and which sections appear: any of `"intro"`, `"education"`, `"experience"`, `"skills"`, `"certifications"` (default: all five, in that order). A section whose list is empty (and the intro, when there's no summary or objective) renders nothing.
+- **`<ResumeHeader name target_position? contact_info? logo? homeHref? renderIcon?>`** shows your name, title and contact links. `logo` is any React node (e.g. your `<Image>`); `homeHref` is where the name links (default `/`); pass `homeHref={null}` for no link, e.g. on a cover letter.
 - **`<ContactLinks info renderIcon?>`** shows just the contact links, e.g. for a contact page.
 - The sections on their own: `Introduction`, `Experience`, `Education`, `Skills`, `SkillsWithKeywords` and `Certifications`.
 

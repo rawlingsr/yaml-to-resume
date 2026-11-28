@@ -2,6 +2,9 @@ import { monthYear } from "../format";
 import type { Company, DateRange, Position } from "../types";
 
 export function Experience({ companies }: { companies: Company[] }) {
+  if (companies.length === 0) {
+    return null;
+  }
   return (
     <article className="resume-experience">
       <div className="resume-experience-header">

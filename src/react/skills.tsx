@@ -1,6 +1,9 @@
 import type { Skill } from "../types";
 
 export function Skills({ skills }: { skills: Skill[] }) {
+  if (skills.length === 0) {
+    return null;
+  }
   return (
     <article className="resume-skills">
       <h2>Skills</h2>
@@ -12,6 +15,9 @@ export function Skills({ skills }: { skills: Skill[] }) {
 }
 
 export function SkillsWithKeywords({ skills }: { skills: Skill[] }) {
+  if (skills.length === 0) {
+    return null;
+  }
   return (
     <article className="resume-skills">
       <h2>Skills</h2>
