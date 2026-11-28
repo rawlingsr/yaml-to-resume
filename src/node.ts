@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { normalizeResume } from "./normalize";
 import { parseResumeYaml } from "./parse";
-import type { RawResume, Resume } from "./types";
+import type { RawResume, ResumeData } from "./types";
 
 export interface ResumeFiles {
   /** Path to the resume YAML. Must exist. */
@@ -34,6 +34,6 @@ export async function readResumeYaml({ file, overrideFile }: ResumeFiles): Promi
 }
 
 /** Reads, merges, and validates the resume files. */
-export async function loadResume(files: ResumeFiles): Promise<Resume> {
+export async function loadResume(files: ResumeFiles): Promise<ResumeData> {
   return normalizeResume(await readResumeYaml(files));
 }

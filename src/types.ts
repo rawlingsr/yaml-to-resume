@@ -25,7 +25,7 @@ export interface Certification {
 
 export interface Company {
   name: string;
-  dates_worked?: DatesWorked;
+  dates_worked?: DateRange;
   description: string;
   location: string;
   /** Always an http(s) URL; a bare domain in the YAML gets https:// added. */
@@ -35,7 +35,8 @@ export interface Company {
 
 export interface Position {
   title: string;
-  dates_worked?: DatesWorked;
+  /** Left out when the YAML has no dates for this position. */
+  dates_worked?: DateRange;
   description: string;
   achievements: string[];
 }
@@ -49,7 +50,11 @@ export interface ContactInfo {
   website?: string;
 }
 
-export type  DatesWorked = [Date, Date | null] | null;
+/** A start date and an end date; an end of `null` means "Present". */
+export type DateRange = [Date, Date | null];
+
+/** @deprecated Use `DateRange`. */
+export type DatesWorked = DateRange;
 
 /** Parsed YAML before validation: a plain object whose fields haven't been checked yet. */
 export type RawResume = Record<string, unknown>;
@@ -60,7 +65,7 @@ export interface Intro {
 }
 
 /** A validated resume, with dates converted and hidden companies removed. */
-export interface Resume {
+export interface ResumeData {
   name: string;
   target_position?: string;
   /** `summary` if present, otherwise `objective`, otherwise null. */

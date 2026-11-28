@@ -1,5 +1,5 @@
 import { monthYear } from "../format";
-import type { Company, DatesWorked, Position } from "../types";
+import type { Company, DateRange, Position } from "../types";
 
 export function Experience({ companies }: { companies: Company[] }) {
   return (
@@ -63,7 +63,7 @@ function PositionExperience({ position }: { position: Position }) {
   );
 }
 
-function TimeSpan({ dates_worked }: { dates_worked?: DatesWorked }) {
+function TimeSpan({ dates_worked }: { dates_worked?: DateRange }) {
   if (!dates_worked) {
     return null;
   }

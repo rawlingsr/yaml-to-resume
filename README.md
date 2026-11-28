@@ -189,6 +189,8 @@ for (const company of resume.companies) {
 console.log(contactLinks(resume.contact_info)); // [{ type, label, value, href }, ...]
 ```
 
+`normalizeResume` and `loadResume` return a `ResumeData`. That type and the others (`Company`, `Position`, `School`, `Skill`, `Certification`, `ContactInfo`, `DateRange`) are exported from the main entry. A `DateRange` is `[start, end]`, and an `end` of `null` means "Present".
+
 In Node, `yaml-to-resume/node` also has `readResumeYaml({ file, overrideFile })`, which reads and merges the files but doesn't validate them.
 
 ## Printing to PDF

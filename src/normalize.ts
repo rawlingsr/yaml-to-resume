@@ -3,11 +3,11 @@ import type {
   Certification,
   Company,
   ContactInfo,
-  DatesWorked,
+  DateRange,
   Intro,
   Position,
   RawResume,
-  Resume,
+  ResumeData,
   School,
   Skill,
 } from "./types";
@@ -101,7 +101,7 @@ function parseDate(value: unknown, field: string): Date {
 }
 
 // `[from]` or `[from, null]` means "to Present".
-function parseDatesWorked(value: unknown, owner: string): [Date, Date | null] {
+function parseDatesWorked(value: unknown, owner: string): DateRange {
   if (!Array.isArray(value) || value.length === 0 || value.length > 2) {
     throw new Error(
       `Invalid dates_worked for ${owner}: ${JSON.stringify(value)} in resume data. ` +
@@ -248,17 +248,17 @@ function getPositions(company: Record<string, unknown>, companyLabel: string, co
   return asList(company.positions, `positions for ${companyLabel}`).map((entry, index) => {
     const raw = asMapping(entry, `position #${index + 1} at ${companyRef}`);
     const owner = `${entryLabel("position", raw.title, index)} at ${companyRef}`;
-    const dates_worked: DatesWorked = raw.dates_worked == null || raw.dates_worked === ""
-      ? null
-      : parseDatesWorked(raw.dates_worked, owner);
-    return {
+    const position: Position = {
       title: asText(raw.title, `title for ${owner}`) ?? "",
-      dates_worked,
       description: asText(raw.description, `description for ${owner}`) ?? "",
       achievements: asList(raw.achievements, `achievements for ${owner}`).map(
         (achievement, i) => asText(achievement, `achievement #${i + 1} for ${owner}`) ?? "",
       ),
     };
+    if (raw.dates_worked != null && raw.dates_worked !== "") {
+      position.dates_worked = parseDatesWorked(raw.dates_worked, owner);
+    }
+    return position;
   });
 }
 
@@ -294,10 +294,10 @@ function getIntro({ summary, objective }: { summary?: unknown; objective?: unkno
 }
 
 /**
- * Validates raw resume data and converts it into a `Resume`. Throws an error naming the field for
+ * Validates raw resume data and converts it into `ResumeData`. Throws an error naming the field for
  * malformed dates, lists that aren't lists, mappings where text is expected, and bad URLs.
  */
-export function normalizeResume(raw: RawResume): Resume {
+export function normalizeResume(raw: RawResume): ResumeData {
   return {
     name: typeof raw.name === "string" ? raw.name : "",
     target_position: typeof raw.target_position === "string" && raw.target_position

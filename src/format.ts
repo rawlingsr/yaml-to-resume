@@ -1,4 +1,4 @@
-import type { ContactInfo, DatesWorked } from "./types";
+import type { ContactInfo, DateRange } from "./types";
 
 const months = [
   "January",
@@ -20,7 +20,7 @@ export function monthYear(date: Date) {
 }
 
 /** "June 2016 - Present", "June 2016 - November 2023", or "" when there are no dates. */
-export function formatDateRange(dates: DatesWorked | undefined): string {
+export function formatDateRange(dates: DateRange | null | undefined): string {
   if (!dates) {
     return "";
   }

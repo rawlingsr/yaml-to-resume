@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { Resume as ResumeData } from "../types";
+import type { ResumeData } from "../types";
 import { Certifications } from "./certifications";
 import { Education } from "./education";
 import { Experience } from "./experience";

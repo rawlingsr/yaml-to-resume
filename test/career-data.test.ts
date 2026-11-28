@@ -148,7 +148,7 @@ describe("getCompanies", () => {
     expect(company.positions).toHaveLength(2);
     expect(company.positions[0].dates_worked?.map(iso)).toEqual(["2018-01-01", "2019-01-01"]);
     expect(company.positions[0].achievements).toEqual(["Shipped"]);
-    expect(company.positions[1].dates_worked).toBeNull();
+    expect(company.positions[1]).not.toHaveProperty("dates_worked");
   });
 
   it("returns [] positions when positions is missing", () => {

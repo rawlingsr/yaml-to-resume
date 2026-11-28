@@ -54,7 +54,7 @@ tests. It includes `test/**/*.test.{ts,tsx}`.
 ```
 src/index.ts      # "." entry: types, parseResumeYaml, normalizeResume, getters, format helpers (no fs, no React)
 src/node.ts       # "./node" entry: readResumeYaml (raw merged), loadResume (normalized); explicit paths
-src/types.ts      # School, Skill, Certification, Company, Position, ContactInfo, DatesWorked, RawResume, Resume, Intro
+src/types.ts      # School, Skill, Certification, Company, Position, ContactInfo, DateRange (+ deprecated DatesWorked alias), RawResume, ResumeData, Intro
 src/normalize.ts  # asList/asMapping/asText/asUrl shape checks, parseDate, parseDatesWorked, parseHttpUrl, deepMerge, getters, normalizeResume
 src/parse.ts      # parseResumeYaml(text, overrideText?): YAML → merged RawResume
 src/format.ts     # monthYear, formatDateRange, contactLinks (contact URL rules + validation)
