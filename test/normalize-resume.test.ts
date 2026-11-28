@@ -25,6 +25,39 @@ describe("normalizeResume", () => {
     });
   });
 
+  it("leaves out entries with hidden: true in every list", () => {
+    const resume = normalizeResume({
+      companies: [{
+        name: "Co",
+        dates_worked: ["2020-01"],
+        positions: [{ title: "Shown" }, { title: "Hidden", hidden: true }],
+      }],
+      schools: [{ name: "U", graduation_date: "2015-05" }, { name: "Hidden U", hidden: true }],
+      skills: [{ name: "Langs", keywords: ["TS"] }, { name: "Hidden", hidden: true, keywords: ["Rust"] }],
+      certifications: [{ name: "Cert" }, { hidden: true }],
+    });
+    expect(resume.companies[0].positions.map((p) => p.title)).toEqual(["Shown"]);
+    expect(resume.schools.map((s) => s.name)).toEqual(["U"]);
+    expect(resume.skills.map((s) => s.name)).toEqual(["Langs"]);
+    expect(resume.certifications.map((c) => c.name)).toEqual(["Cert"]);
+  });
+
+  it("doesn't validate a hidden entry, so it can be half-finished", () => {
+    expect(() => normalizeResume({
+      companies: [{ name: "Draft Co", hidden: true }],
+      schools: [{ name: "Draft U", hidden: true, graduation_date: "someday" }],
+      certifications: [{ hidden: true, url: "not a url" }],
+    })).not.toThrow();
+  });
+
+  it("throws for a hidden value that isn't true or false", () => {
+    expect(() => normalizeResume({ schools: [{ name: "U", hidden: "yes" }] })).toThrow(
+      /Invalid hidden for school "U": "yes".*Expected true or false/,
+    );
+    expect(() => normalizeResume({ companies: [{ name: "Co", dates_worked: ["2020-01"], positions: [{ title: "Dev", hidden: 1 }] }] }))
+      .toThrow(/Invalid hidden for position "Dev" at "Co"/);
+  });
+
   it("drops an empty target_position", () => {
     expect(normalizeResume({ name: "A", target_position: "" }).target_position).toBeUndefined();
     expect(normalizeResume({ name: "A", target_position: "Dev" }).target_position).toBe("Dev");
@@ -34,7 +67,7 @@ describe("normalizeResume", () => {
     const resume = normalizeResume({
       companies: [
         { name: "Shown", dates_worked: ["2020-01"] },
-        { name: "Hidden" },
+        { name: "Hidden", hidden: true },
       ],
       schools: [{ name: "U", graduation_date: "2015-05" }],
     });

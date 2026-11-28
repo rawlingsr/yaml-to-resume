@@ -25,7 +25,7 @@ export interface Certification {
 
 export interface Company {
   name: string;
-  dates_worked?: DateRange;
+  dates_worked: DateRange;
   description: string;
   location: string;
   /** Always an http(s) URL; a bare domain in the YAML gets https:// added. */
@@ -64,7 +64,7 @@ export interface Intro {
   text: string;
 }
 
-/** A validated resume, with dates converted and hidden companies removed. */
+/** A validated resume, with dates converted and `hidden: true` entries removed. */
 export interface ResumeData {
   name: string;
   target_position?: string;

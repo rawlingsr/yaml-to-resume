@@ -10,6 +10,7 @@ companies:
       - title: Engineer
         achievements: [Shipped it]
   - name: Hidden Co
+    hidden: true
 schools:
   - name: Sample U
     degree: BS

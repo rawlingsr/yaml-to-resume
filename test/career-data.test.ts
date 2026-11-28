@@ -79,13 +79,23 @@ describe("getCompanies", () => {
     expect(companies(null)).toEqual([]);
   });
 
-  it("drops companies without dates_worked (the way to hide a company)", () => {
+  it("drops companies with hidden: true", () => {
     const result = companies([
-      { name: "Hidden", positions: [] },
-      { name: "Also hidden", dates_worked: null, positions: [] },
-      { name: "Shown", dates_worked: ["2016-06"], positions: [] },
+      { name: "Hidden", hidden: true, dates_worked: ["2012-01"], positions: [] },
+      { name: "Also hidden", hidden: true, dates_worked: ["2010-01"], positions: [] },
+      { name: "Shown", dates_worked: ["2016-06"], hidden: false, positions: [] },
     ]);
     expect(result.map((c) => c.name)).toEqual(["Shown"]);
+  });
+
+  it.each([
+    ["missing", {}],
+    ["null", { dates_worked: null }],
+    ["empty", { dates_worked: "" }],
+  ])("throws for %s dates_worked, suggesting hidden: true", (_, dates) => {
+    expect(() => companies([{ name: "Acme", ...dates }])).toThrow(
+      /Missing dates_worked for company "Acme".*hidden: true/,
+    );
   });
 
   it.each([

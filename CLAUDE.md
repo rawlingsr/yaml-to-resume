@@ -92,8 +92,11 @@ dist/             # build output, gitignored
   so. `url` must be a full `http:`/`https:` URL (stricter than `website` fields, which also accept a bare domain).
   Errors name the entry. `<Certifications>` renders nothing for an empty list, which is why it's safe in `<Resume>`'s
   default sections (last).
-- Companies **without** `dates_worked` (missing or `null`) are silently dropped; that's how to hide a company.
-  Position `dates_worked` is optional. Dates are `[from]` or `[from, to]`; a `to` of null or empty renders as
+- `hidden: true` on a mapping entry (company, position, school, skill group, certification) drops it at load time,
+  before any other validation (`isHidden` in `normalize.ts`). Only a boolean is accepted; anything else throws.
+  Plain-string entries can't be hidden.
+- Company `dates_worked` is required: missing, `null`, or `""` throws, suggesting `hidden: true` (before 0.3.0,
+  missing dates silently hid the company). Position `dates_worked` is optional and left out of the data when absent. Dates are `[from]` or `[from, to]`; a `to` of null or empty renders as
   "Present".
 - `parseDate` is strict: `YYYY`, `YYYY-MM`, or `YYYY-MM-DD` strings (built with `Date.UTC`, with a round-trip check
   that rejects `2020-13` or `2020-02-30`), a whole-number year 1000–9999 (a bare `2016` in YAML is a number, which

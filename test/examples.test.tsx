@@ -24,7 +24,7 @@ describe("examples/", () => {
       email: "alex@example.com",
       phone: "555-555-0100",
     });
-    // The company without dates_worked is hidden.
+    // The company with hidden: true is left out.
     expect(resume.companies.map((c) => c.name)).toEqual(["Example Labs", "Sample Systems"]);
 
     const html = renderToStaticMarkup(<Resume resume={resume} />);

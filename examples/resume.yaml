@@ -49,9 +49,12 @@ companies:
         achievements:
           - Replaced a spreadsheet workflow with a web app used by 40 stores.
 
-  # No `dates_worked`: omitted on purpose. This is how to hide a company
-  # without deleting it.
+  # `hidden: true` leaves an entry out without deleting it. It works on any
+  # list entry with fields: companies, positions, schools, skill groups, and
+  # certifications.
   - name: Old Internship Co
+    hidden: true
+    dates_worked: [2016-06, 2016-08]
     description: Summer internship.
     positions: []
 

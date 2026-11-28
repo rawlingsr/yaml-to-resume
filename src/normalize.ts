@@ -73,6 +73,18 @@ function entryLabel(kind: string, name: unknown, index: number): string {
   return typeof name === "string" && name.trim() ? `${kind} "${name}"` : `${kind} #${index + 1}`;
 }
 
+// `hidden: true` leaves an entry out of the resume. Only a real boolean counts, so a typo like
+// `hidden: yes` (a string in YAML 1.2) fails instead of silently showing or hiding the entry.
+function isHidden(raw: Record<string, unknown>, owner: string): boolean {
+  if (raw.hidden == null) {
+    return false;
+  }
+  if (typeof raw.hidden !== "boolean") {
+    invalid(`hidden for ${owner}`, raw.hidden, "Expected true or false.");
+  }
+  return raw.hidden;
+}
+
 const DATE_PATTERN = /^(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?$/;
 
 // Accepts YYYY, YYYY-MM, or YYYY-MM-DD (as UTC midnight), a bare year written as a YAML number
@@ -143,32 +155,38 @@ export function deepMerge(base: unknown, override: unknown): unknown {
 }
 
 export function getSchools({ schools }: { schools?: unknown }): School[] {
-  return asList(schools, "schools").map((entry, index) => {
+  return asList(schools, "schools").flatMap((entry, index): School[] => {
     const school = asMapping(entry, `school #${index + 1}`);
     const owner = entryLabel("school", school.name, index);
-    return {
+    if (isHidden(school, owner)) {
+      return [];
+    }
+    return [{
       name: asText(school.name, `name for ${owner}`) ?? "",
       degree: asText(school.degree, `degree for ${owner}`) ?? "",
       description: asText(school.description, `description for ${owner}`) ?? "",
       website: asUrl(school.website, `website for ${owner}`),
       graduation_date: parseDate(school.graduation_date, `graduation_date for ${owner}`),
       still_attending: school.still_attending === true,
-    };
+    }];
   });
 }
 
 // An entry is either a skill name (`- TypeScript`), which becomes a skill with no keywords, or a
 // group with a name and keywords.
 export function getSkills({ skills }: { skills?: unknown }): Skill[] {
-  return asList(skills, "skills").map((entry, index) => {
+  return asList(skills, "skills").flatMap((entry, index): Skill[] => {
     if (!isPlainObject(entry)) {
       if (Array.isArray(entry)) {
         invalid(`skill #${index + 1}`, entry, "Expected a skill name or a group with name and keywords.");
       }
-      return { name: asText(entry, `skill #${index + 1}`) ?? "", keywords: [] };
+      return [{ name: asText(entry, `skill #${index + 1}`) ?? "", keywords: [] }];
     }
     const raw = entry;
     const owner = entryLabel("skill group", raw.name, index);
+    if (isHidden(raw, owner)) {
+      return [];
+    }
     const skill: Skill = {
       name: asText(raw.name, `name for ${owner}`) ?? "",
       keywords: asList(raw.keywords, `keywords for ${owner}`).map(
@@ -179,7 +197,7 @@ export function getSkills({ skills }: { skills?: unknown }): Skill[] {
     if (description !== undefined) {
       skill.description = description;
     }
-    return skill;
+    return [skill];
   });
 }
 
@@ -201,8 +219,11 @@ function parseHttpUrl(value: unknown, owner: string): string {
 }
 
 export function getCertifications({ certifications }: { certifications?: unknown }): Certification[] {
-  return asList(certifications, "certifications").map((entry, index) => {
+  return asList(certifications, "certifications").flatMap((entry, index): Certification[] => {
     const raw = asMapping(entry, `certification #${index + 1}`);
+    if (isHidden(raw, entryLabel("certification", raw.name, index))) {
+      return [];
+    }
     const name = asText(raw.name, `name for certification #${index + 1}`)?.trim();
     if (!name) {
       invalid(`name for certification #${index + 1}`, raw.name, "Every certification needs a name.");
@@ -223,7 +244,7 @@ export function getCertifications({ certifications }: { certifications?: unknown
     if (raw.url != null && raw.url !== "") {
       certification.url = parseHttpUrl(raw.url, owner);
     }
-    return certification;
+    return [certification];
   });
 }
 
@@ -231,11 +252,17 @@ export function getCompanies({ companies }: { companies?: unknown }): Company[] 
   const result: Company[] = [];
   asList(companies, "companies").forEach((entry, index) => {
     const raw = asMapping(entry, `company #${index + 1}`);
-    // No dates_worked (missing, null, or empty) hides the company on purpose.
-    if (raw.dates_worked == null || raw.dates_worked === "") {
+    const owner = entryLabel("company", raw.name, index);
+    if (isHidden(raw, owner)) {
       return;
     }
-    const owner = entryLabel("company", raw.name, index);
+    // Missing dates used to hide a company; now that's an error, so a forgotten date can't drop a job.
+    if (raw.dates_worked == null || raw.dates_worked === "") {
+      throw new Error(
+        `Missing dates_worked for ${owner} in resume data. ` +
+        `Add dates_worked: [start] or [start, end], or hidden: true to leave the company out.`,
+      );
+    }
     result.push({
       name: asText(raw.name, `name for ${owner}`) ?? "",
       dates_worked: parseDatesWorked(raw.dates_worked, owner),
@@ -253,9 +280,12 @@ function getPositions(company: Record<string, unknown>, companyLabel: string, co
   const companyRef = typeof company.name === "string" && company.name.trim()
     ? `"${company.name}"`
     : `company #${companyIndex + 1}`;
-  return asList(company.positions, `positions for ${companyLabel}`).map((entry, index) => {
+  return asList(company.positions, `positions for ${companyLabel}`).flatMap((entry, index): Position[] => {
     const raw = asMapping(entry, `position #${index + 1} at ${companyRef}`);
     const owner = `${entryLabel("position", raw.title, index)} at ${companyRef}`;
+    if (isHidden(raw, owner)) {
+      return [];
+    }
     const position: Position = {
       title: asText(raw.title, `title for ${owner}`) ?? "",
       description: asText(raw.description, `description for ${owner}`) ?? "",
@@ -266,7 +296,7 @@ function getPositions(company: Record<string, unknown>, companyLabel: string, co
     if (raw.dates_worked != null && raw.dates_worked !== "") {
       position.dates_worked = parseDatesWorked(raw.dates_worked, owner);
     }
-    return position;
+    return [position];
   });
 }
 

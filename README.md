@@ -42,7 +42,7 @@ The fields:
 | `target_position` | Optional. The job title shown under your name. |
 | `summary` or `objective` | Optional intro paragraph. If both are present, `summary` wins. |
 | `contact_info` | Optional. `github`, `linkedin`, `email`, `phone`, `location`, `website`. |
-| `companies` | List of jobs: `name`, `location`, `website`, `description`, `dates_worked`, `positions`. |
+| `companies` | List of jobs: `name`, `location`, `website`, `description`, `dates_worked` (required), `positions`. |
 | `companies[].positions` | `title`, `description`, `achievements` (list), optional `dates_worked`. |
 | `schools` | `name`, `degree`, `description`, `website`, `graduation_date`, optional `still_attending: true` (Graduation date shown as "(Expected)"). |
 | `skills` | A list of skill names, or a list of groups with `name` and `keywords` (list). See **Skills** below. |
@@ -52,7 +52,15 @@ The fields:
 
 - `dates_worked: [2021-03, 2023-11]` second date is interpreted as the end of a date range.
 - `dates_worked: [2021-03]` or `[2021-03, null]` means "from specified date to Present".
-- **To hide a company** without deleting it, leave out its `dates_worked`.
+
+**Hiding entries:** add `hidden: true` to leave an entry out without deleting it. It works on companies, positions, schools, skill groups, and certifications. A hidden entry isn't checked further, so it can be unfinished. Plain text items, such as achievements, keywords, and skill names in a flat list, can't be hidden; delete them or comment them out.
+
+```yaml
+companies:
+  - name: Old Internship Co
+    hidden: true
+    dates_worked: [2016-06, 2016-08]
+```
 
 **Skills** come in two forms. A list of names renders as a grid:
 
@@ -227,7 +235,8 @@ Invalid dates_worked start for company "Example Labs": "2021-13" in resume data.
 
 This covers:
 
-- malformed dates and empty `dates_worked: []`
+- malformed dates, empty `dates_worked: []`, and a company with no `dates_worked` (the message suggests `hidden: true`)
+- a `hidden` value other than `true` or `false` (`hidden: yes` is a string in YAML)
 - a missing `graduation_date`
 - a field that should be a list but isn't, an entry that isn't `key: value` pairs, or `key: value` pairs where text belongs
 - a company or school `website` that isn't an `http`/`https` URL or a bare domain

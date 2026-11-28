@@ -15,7 +15,7 @@ const resume = normalizeResume({
       dates_worked: ["2020-01"],
       positions: [{ title: "Engineer", dates_worked: ["2021-03", "2022-04"], achievements: ["Shipped it"] }],
     },
-    { name: "Hidden Co", positions: [] },
+    { name: "Hidden Co", hidden: true, positions: [] },
   ],
   schools: [{ name: "Sample U", degree: "BS", graduation_date: "2015-05", still_attending: true }],
   skills: [{ name: "Languages", keywords: ["TypeScript", "Rust"] }],
