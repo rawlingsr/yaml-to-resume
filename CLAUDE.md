@@ -55,10 +55,10 @@ tests. It includes `test/**/*.test.{ts,tsx}`.
 src/index.ts      # "." entry: types, parseResumeYaml, normalizeResume, getters, format helpers (no fs, no React)
 src/node.ts       # "./node" entry: readResumeYaml (raw merged), loadResume (normalized); explicit paths
 src/types.ts      # School, Skill, Certification, Company, Position, ContactInfo, DateRange (+ deprecated DatesWorked alias), RawResume, ResumeData, Intro
-src/normalize.ts  # asList/asMapping/asText/asUrl shape checks, parseDate, parseDatesWorked, parseHttpUrl, deepMerge, getters, normalizeResume
+src/normalize.ts  # asList/asMapping/asText/asUrl shape checks, parseDate, parseDateRange, parseHttpUrl, deepMerge, getters, normalizeResume
 src/parse.ts      # parseResumeYaml(text, overrideText?): YAML → merged RawResume
 src/format.ts     # monthYear, formatDateRange, contactLinks (contact URL rules + validation)
-src/react/        # "./react" entry: Resume, ResumeHeader, ContactLinks, Introduction, Education, Experience, Skills, Certifications
+src/react/        # "./react" entry: Resume, ResumeHeader, ContactLinks, Introduction, Education, Experience, Projects, Skills, Certifications
 src/styles.css    # "./styles.css" entry: optional default styles for the components, incl. print page breaks
 test/             # tests + fixtures (see Tests)
 examples/         # resume.yaml + resume.override.yaml: fictional template users copy; shipped and tested
@@ -76,7 +76,8 @@ dist/             # build output, gitignored
   level (assigning `__proto__` would replace the merged object's prototype); the result is always a plain object.
 - Shape checks (`asList`, `asMapping`, `asText`, `asUrl` in `normalize.ts`) run in every getter, so a typo fails at
   load time with an error naming the field instead of crashing a render:
-  - Lists (`schools`, `skills`, `keywords`, `companies`, `positions`, `achievements`, `certifications`): missing or
+  - Lists (`schools`, `skills`, `keywords`, `companies`, `positions`, `achievements`, `projects`, `technologies`,
+    `certifications`): missing or
     `null` → `[]`; anything else that isn't a list throws. Each entry must be a mapping, except in `skills`, where
     an entry may also be a plain name (text) that becomes `{ name, keywords: [] }`. `<Skills>` renders a grid
     (`.resume-skill-list`) when no entry has keywords, and groups otherwise.
@@ -90,9 +91,13 @@ dist/             # build output, gitignored
   `date` goes through `parseDate` like every other date, and `<Certifications>` shows only its UTC year. The 0.2.0
   field `year` was renamed to `date` before anyone else used the package; a leftover `year` throws an error that says
   so. `url` must be a full `http:`/`https:` URL (stricter than `website` fields, which also accept a bare domain).
-  Errors name the entry. `<Certifications>` renders nothing for an empty list, which is why it's safe in `<Resume>`'s
-  default sections (last).
-- `hidden: true` on a mapping entry (company, position, school, skill group, certification) drops it at load time,
+  Errors name the entry. Every section renders nothing for an empty list, which is why all of them are in `<Resume>`'s
+  default sections (intro, education, experience, projects, skills, certifications).
+- `projects` is optional, like certifications. Each entry needs a non-blank `name`. `url` uses `asUrl` (full http(s)
+  URL or bare domain, like `website`). `dates` uses `parseDateRange` with `field = "dates"`, so errors say
+  `dates for project "X"`; missing → left out. `description` defaults to `""`, `technologies`/`achievements` to `[]`.
+  `<Projects>` shares `TimeSpan` (`src/react/time-span.tsx`) with `<Experience>`.
+- `hidden: true` on a mapping entry (company, position, school, project, skill group, certification) drops it at load time,
   before any other validation (`isHidden` in `normalize.ts`). Only a boolean is accepted; anything else throws.
   Plain-string entries can't be hidden.
 - Company `dates_worked` is required: missing, `null`, or `""` throws, suggesting `hidden: true` (before 0.3.0,

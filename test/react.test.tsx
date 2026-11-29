@@ -117,6 +117,57 @@ describe("<Resume>", () => {
   });
 });
 
+describe("projects section", () => {
+  const withProjects = {
+    ...resume,
+    projects: normalizeResume({
+      projects: [
+        {
+          name: "Example Planner",
+          url: "https://example.com/planner",
+          dates: ["2024-01"],
+          description: "A meal-planning web app.",
+          technologies: ["TypeScript", "React"],
+          achievements: ["Served 2,000 weekly users."],
+        },
+        { name: "Sample CLI" },
+      ],
+    }).projects,
+  };
+
+  it("comes between experience and skills in the default order", () => {
+    const [experience, projects, skills] = order(
+      html(<Resume resume={withProjects} />),
+      "<h2>Experience</h2>",
+      "<h2>Projects</h2>",
+      "<h2>Skills</h2>",
+    );
+    expect(experience).toBeGreaterThan(-1);
+    expect(experience).toBeLessThan(projects);
+    expect(projects).toBeLessThan(skills);
+  });
+
+  it("links the name when there's a url and shows dates, technologies, and achievements", () => {
+    const markup = html(<Resume resume={withProjects} sections={["projects"]} />);
+    expect(markup).toContain(
+      '<h3 class="resume-project-header"><a href="https://example.com/planner">Example Planner</a>' +
+      '<span><time dateTime="2024-01-01T00:00:00.000Z">January 2024</time> - Present</span></h3>',
+    );
+    expect(markup).toContain('<p class="resume-description">A meal-planning web app.</p>');
+    expect(markup).toContain('<ul class="resume-project-technologies"><li>TypeScript</li><li>React</li></ul>');
+    expect(markup).toContain("<ul><li>Served 2,000 weekly users.</li></ul>");
+  });
+
+  it("leaves out the link, dates, and empty lists when a project doesn't have them", () => {
+    const markup = html(<Resume resume={withProjects} sections={["projects"]} />);
+    expect(markup).toContain('<section class="resume-project"><h3 class="resume-project-header"><span>Sample CLI</span></h3></section>');
+  });
+
+  it("renders nothing when there are no projects", () => {
+    expect(html(<Resume resume={resume} sections={["projects"]} />)).toBe('<div class="resume"></div>');
+  });
+});
+
 describe("certifications section", () => {
   const withCerts = {
     ...resume,

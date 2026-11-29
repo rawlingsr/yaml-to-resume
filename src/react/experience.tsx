@@ -1,5 +1,5 @@
-import { monthYear } from "../format";
-import type { Company, DateRange, Position } from "../types";
+import type { Company, Position } from "../types";
+import { TimeSpan } from "./time-span";
 
 export function Experience({ companies }: { companies: Company[] }) {
   if (companies.length === 0) {
@@ -21,7 +21,7 @@ function CompanyExperience({ company }: { company: Company }) {
       <div className="resume-company-summary">
         <h3 className="resume-company-header">
           <CompanyName company={company} />
-          <TimeSpan dates_worked={company.dates_worked} />
+          <TimeSpan dates={company.dates_worked} />
         </h3>
         <p className="resume-description">{company.description}</p>
       </div>
@@ -54,7 +54,7 @@ function PositionExperience({ position }: { position: Position }) {
     <div className="resume-position">
       <h4 className="resume-position-header">
         <span>{position.title}</span>
-        <TimeSpan dates_worked={position.dates_worked} />
+        <TimeSpan dates={position.dates_worked} />
       </h4>
       <p className="resume-description">{position.description}</p>
       <ul>
@@ -63,25 +63,5 @@ function PositionExperience({ position }: { position: Position }) {
         ))}
       </ul>
     </div>
-  );
-}
-
-function TimeSpan({ dates_worked }: { dates_worked?: DateRange }) {
-  if (!dates_worked) {
-    return null;
-  }
-  const [from, to] = dates_worked;
-  return (
-    <span>
-      <time dateTime={from.toISOString()}>{monthYear(from)}</time>
-      {to
-        ? (
-          <>
-            {" - "}
-            <time dateTime={to.toISOString()}>{monthYear(to)}</time>
-          </>
-        )
-        : " - Present"}
-    </span>
   );
 }

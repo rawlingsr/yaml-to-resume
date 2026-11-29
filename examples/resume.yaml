@@ -71,6 +71,17 @@ schools:
     graduation_date: 2027-06
     still_attending: true   # shown as "(Expected) June 2027"
 
+# Optional. Only `name` is required. `url` may be a bare domain or a full URL and
+# turns the name into a link; `dates` work like dates_worked.
+projects:
+  - name: Example Planner
+    url: example.com/planner
+    dates: [2024-01]
+    description: An open-source meal-planning web app.
+    technologies: [TypeScript, React, PostgreSQL]
+    achievements:
+      - Grew to 300 weekly users through word of mouth.
+
 skills:
   - name: Languages & Frameworks
     keywords: [TypeScript, JavaScript, React, Node.js, SQL]

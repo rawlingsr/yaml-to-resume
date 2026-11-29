@@ -31,6 +31,8 @@ describe("examples/", () => {
     expect(html).toContain("Present");
     expect(html).toContain("(Expected) ");
     expect(html).not.toContain("Old Internship Co");
+    expect(html).toContain('<a href="https://example.com/planner">Example Planner</a>');
+    expect(html).toContain('<ul class="resume-project-technologies"><li>TypeScript</li>');
     expect(html).toContain(
       '<a href="https://example.org/verify/alex-rivera">Example Accessibility Specialist</a>, Example Certification Board, 2022',
     );

@@ -21,6 +21,7 @@ describe("normalizeResume", () => {
       skills: [],
       certifications: [],
       companies: [],
+      projects: [],
       contact_info: {},
     });
   });
@@ -79,6 +80,61 @@ describe("normalizeResume", () => {
     expect(() => normalizeResume({ companies: [{ name: "Acme", dates_worked: ["2020-13"] }] })).toThrow(
       /company "Acme"/,
     );
+  });
+});
+
+describe("projects", () => {
+  const projects = (value: unknown) => normalizeResume({ projects: value }).projects;
+
+  it("maps every field, with empty defaults", () => {
+    expect(projects([
+      {
+        name: "Example Planner",
+        url: "example.com/planner",
+        dates: ["2024-01", "2024-06"],
+        description: "A meal-planning web app.",
+        technologies: ["TypeScript", "React"],
+        achievements: ["Served 2,000 weekly users."],
+      },
+      { name: "Sample CLI" },
+    ])).toEqual([
+      {
+        name: "Example Planner",
+        url: "https://example.com/planner",
+        dates: [new Date(Date.UTC(2024, 0, 1)), new Date(Date.UTC(2024, 5, 1))],
+        description: "A meal-planning web app.",
+        technologies: ["TypeScript", "React"],
+        achievements: ["Served 2,000 weekly users."],
+      },
+      { name: "Sample CLI", description: "", technologies: [], achievements: [] },
+    ]);
+  });
+
+  it("treats a missing end date as ongoing", () => {
+    expect(projects([{ name: "P", dates: ["2024-01"] }])[0].dates?.[1]).toBeNull();
+  });
+
+  it("throws for a project without a name", () => {
+    expect(() => projects([{ description: "No name" }])).toThrow(/Invalid name for project #1: .*Every project needs a name/);
+  });
+
+  it("throws for a url that isn't http(s) or a bare domain", () => {
+    expect(() => projects([{ name: "P", url: "mailto:me@example.com" }])).toThrow(/Invalid url for project "P"/);
+  });
+
+  it("names the dates field in date errors", () => {
+    expect(() => projects([{ name: "P", dates: ["2024-13"] }])).toThrow(/Invalid dates start for project "P"/);
+    expect(() => projects([{ name: "P", dates: [] }])).toThrow(/Invalid dates for project "P"/);
+  });
+
+  it("throws for technologies written as a single string", () => {
+    expect(() => projects([{ name: "P", technologies: "TypeScript, React" }])).toThrow(
+      /Invalid technologies for project "P": .*Expected a list/,
+    );
+  });
+
+  it("leaves out hidden projects without validating them", () => {
+    expect(projects([{ name: "Shown" }, { hidden: true, url: "mailto:x" }]).map((p) => p.name)).toEqual(["Shown"]);
   });
 });
 

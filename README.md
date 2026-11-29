@@ -46,6 +46,7 @@ The fields:
 | `companies[].positions` | `title`, `description`, `achievements` (list), optional `dates_worked`. |
 | `schools` | `name`, `degree`, `description`, `website`, `graduation_date`, optional `still_attending: true` (Graduation date shown as "(Expected)"). |
 | `skills` | A list of skill names, or a list of groups with `name` and `keywords` (list). See **Skills** below. |
+| `projects` | Optional list: `name`, plus optional `url` (full URL or bare domain; makes the name a link), `dates` (like `dates_worked`), `description`, `technologies` (list), and `achievements` (list). |
 | `certifications` | Optional list: `name`, plus optional `issuer`, `date` (written like other dates, e.g. `2017-05-18`, `2017-05`, or `2017`; only the year is shown) and `url` (a full `http` or `https` link, such as a verification page, which makes the name a link). |
 
 **Dates** are written `YYYY-MM`, e.g. `2023-11`. A year on its own (`2016`) or a full date (`2023-11-15`) also works. Other formats, like `June 2016` or `11/2023`, are errors rather than guesses.
@@ -53,7 +54,7 @@ The fields:
 - `dates_worked: [2021-03, 2023-11]` second date is interpreted as the end of a date range.
 - `dates_worked: [2021-03]` or `[2021-03, null]` means "from specified date to Present".
 
-**Hiding entries:** add `hidden: true` to leave an entry out without deleting it. It works on companies, positions, schools, skill groups, and certifications. A hidden entry isn't checked further, so it can be unfinished. Plain text items, such as achievements, keywords, and skill names in a flat list, can't be hidden; delete them or comment them out.
+**Hiding entries:** add `hidden: true` to leave an entry out without deleting it. It works on companies, positions, schools, projects, skill groups, and certifications. A hidden entry isn't checked further, so it can be unfinished. Plain text items, such as achievements, keywords, and skill names in a flat list, can't be hidden; delete them or comment them out.
 
 ```yaml
 companies:
@@ -80,7 +81,7 @@ skills:
 
 Pick one form per resume. In a list that mixes the two, a plain name renders as a group with no keywords.
 
-**Lists** (`companies`, `positions`, `achievements`, `schools`, `skills`, `keywords`, `certifications`) must be YAML lists, written as `- item` lines or `[a, b]`. A single string where a list belongs is an error, so a forgotten `-` fails when the resume loads instead of breaking the page. Text fields can be written as numbers (handy for a phone number), but not as nested `key: value` pairs.
+**Lists** (`companies`, `positions`, `achievements`, `schools`, `projects`, `technologies`, `skills`, `keywords`, `certifications`) must be YAML lists, written as `- item` lines or `[a, b]`. A single string where a list belongs is an error, so a forgotten `-` fails when the resume loads instead of breaking the page. Text fields can be written as numbers (handy for a phone number), but not as nested `key: value` pairs.
 
 **Websites** for companies and schools take a full `http`/`https` URL or a bare domain (`example.com` becomes `https://example.com`). Other kinds of links, such as `mailto:` or `data:`, are errors.
 
@@ -173,10 +174,10 @@ import "yaml-to-resume/styles.css";
 
 From `yaml-to-resume/react`:
 
-- **`<Resume resume sections? className? introHeadingClassName?>`** renders the body. `sections` sets the order and which sections appear: any of `"intro"`, `"education"`, `"experience"`, `"skills"`, `"certifications"` (default: all five, in that order). A section whose list is empty (and the intro, when there's no summary or objective) renders nothing.
+- **`<Resume resume sections? className? introHeadingClassName?>`** renders the body. `sections` sets the order and which sections appear: any of `"intro"`, `"education"`, `"experience"`, `"projects"`, `"skills"`, `"certifications"` (default: all six, in that order). A section whose list is empty (and the intro, when there's no summary or objective) renders nothing.
 - **`<ResumeHeader name target_position? contact_info? logo? homeHref? renderIcon?>`** shows your name, title and contact links. `logo` is any React node (e.g. your `<Image>`); `homeHref` is where the name links (default `/`); pass `homeHref={null}` for no link, e.g. on a cover letter.
 - **`<ContactLinks info renderIcon?>`** shows just the contact links, e.g. for a contact page.
-- The sections on their own: `Introduction`, `Experience`, `Education`, `Skills` and `Certifications`.
+- The sections on their own: `Introduction`, `Experience`, `Education`, `Projects`, `Skills` and `Certifications`.
 
 **Icons:** the package ships no icon set. Pass `renderIcon` to `<ResumeHeader>` or `<ContactLinks>` to add your own:
 
@@ -195,6 +196,7 @@ From `yaml-to-resume/react`:
 - `.resume-company`, `.resume-company-header`, `.resume-position`, `.resume-position-header`
 - `.resume-education`, `.resume-school-header`
 - `.resume-skills`, `.resume-skill-list` (names), `.resume-skill-list-keywords`, `.resume-skill-keywords` (groups)
+- `.resume-projects`, `.resume-project`, `.resume-project-header`, `.resume-project-technologies`
 - `.resume-certifications`, `.resume-certification-list`
 - `.resume-contact`, `.resume-contact-btn`, `.resume-contact-text`
 - `.resume-description`
@@ -241,6 +243,7 @@ This covers:
 - a field that should be a list but isn't, an entry that isn't `key: value` pairs, or `key: value` pairs where text belongs
 - a company or school `website` that isn't an `http`/`https` URL or a bare domain
 - a `github` or `linkedin` value that isn't a username or a URL on that site
+- a project without a `name`, or with a bad `url` or `dates`
 - a certification without a `name`, a malformed `date`, a leftover `year` field (renamed to `date`), or a `url` that isn't a full `http`/`https` URL
 - a file whose top level isn't a `key: value` mapping
 - YAML syntax errors, which also name the file

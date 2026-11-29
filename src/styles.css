@@ -63,18 +63,24 @@
   margin-left: 2em;
 }
 
-.resume-skill-keywords li {
+.resume-skill-keywords li,
+.resume-project-technologies li {
   display: inline;
   list-style: none;
 }
 
-.resume-skill-keywords li:not(:last-child)::after {
+.resume-project-technologies {
+  padding-left: 0;
+}
+
+.resume-skill-keywords li:not(:last-child)::after,
+.resume-project-technologies li:not(:last-child)::after {
   content: "|";
   margin: 0 0.5em;
 }
 
-/* Experience and education: name on the left, dates on the right on wide screens */
-.resume-company-header, .resume-school-header {
+/* Experience, education, and projects: name on the left, dates on the right on wide screens */
+.resume-company-header, .resume-school-header, .resume-project-header {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -86,7 +92,7 @@
 }
 
 @media (width >= 40rem) {
-  .resume-company-header, .resume-school-header {
+  .resume-company-header, .resume-school-header, .resume-project-header {
     flex-direction: row;
   }
 }
@@ -100,6 +106,8 @@
   .resume-position li,
   .resume-education,
   .resume-education > *,
+  .resume-project,
+  .resume-project > *,
   .resume-skills,
   .resume-skills > *,
   .resume-certifications,

@@ -6,6 +6,7 @@ import type {
   DateRange,
   Intro,
   Position,
+  Project,
   RawResume,
   ResumeData,
   School,
@@ -112,18 +113,19 @@ function parseDate(value: unknown, field: string): Date {
   invalid(field, value, "Expected a date like 2023-11 (YYYY, YYYY-MM, or YYYY-MM-DD).");
 }
 
-// `[from]` or `[from, null]` means "to Present".
-function parseDatesWorked(value: unknown, owner: string): DateRange {
+// Parses `[from]` or `[from, to]`; a missing or null `to` means "Present".
+// `field` is the YAML key the dates came from ("dates_worked" or "dates"), used in error messages.
+function parseDateRange(value: unknown, owner: string, field = "dates_worked"): DateRange {
   if (!Array.isArray(value) || value.length === 0 || value.length > 2) {
     throw new Error(
-      `Invalid dates_worked for ${owner}: ${JSON.stringify(value)} in resume data. ` +
+      `Invalid ${field} for ${owner}: ${JSON.stringify(value)} in resume data. ` +
       `Expected [start] or [start, end], e.g. [2016-06, 2023-11].`,
     );
   }
   const [from, to] = value;
   return [
-    parseDate(from, `dates_worked start for ${owner}`),
-    to == null || to === "" ? null : parseDate(to, `dates_worked end for ${owner}`),
+    parseDate(from, `${field} start for ${owner}`),
+    to == null || to === "" ? null : parseDate(to, `${field} end for ${owner}`),
   ];
 }
 
@@ -248,6 +250,38 @@ export function getCertifications({ certifications }: { certifications?: unknown
   });
 }
 
+export function getProjects({ projects }: { projects?: unknown }): Project[] {
+  return asList(projects, "projects").flatMap((entry, index): Project[] => {
+    const raw = asMapping(entry, `project #${index + 1}`);
+    if (isHidden(raw, entryLabel("project", raw.name, index))) {
+      return [];
+    }
+    const name = asText(raw.name, `name for project #${index + 1}`)?.trim();
+    if (!name) {
+      invalid(`name for project #${index + 1}`, raw.name, "Every project needs a name.");
+    }
+    const owner = `project "${name}"`;
+    const project: Project = {
+      name,
+      description: asText(raw.description, `description for ${owner}`) ?? "",
+      technologies: asList(raw.technologies, `technologies for ${owner}`).map(
+        (technology, i) => asText(technology, `technology #${i + 1} for ${owner}`) ?? "",
+      ),
+      achievements: asList(raw.achievements, `achievements for ${owner}`).map(
+        (achievement, i) => asText(achievement, `achievement #${i + 1} for ${owner}`) ?? "",
+      ),
+    };
+    const url = asUrl(raw.url, `url for ${owner}`);
+    if (url) {
+      project.url = url;
+    }
+    if (raw.dates != null && raw.dates !== "") {
+      project.dates = parseDateRange(raw.dates, owner, "dates");
+    }
+    return [project];
+  });
+}
+
 export function getCompanies({ companies }: { companies?: unknown }): Company[] {
   const result: Company[] = [];
   asList(companies, "companies").forEach((entry, index) => {
@@ -265,7 +299,7 @@ export function getCompanies({ companies }: { companies?: unknown }): Company[] 
     }
     result.push({
       name: asText(raw.name, `name for ${owner}`) ?? "",
-      dates_worked: parseDatesWorked(raw.dates_worked, owner),
+      dates_worked: parseDateRange(raw.dates_worked, owner),
       description: asText(raw.description, `description for ${owner}`) ?? "",
       location: asText(raw.location, `location for ${owner}`) ?? "",
       website: asUrl(raw.website, `website for ${owner}`),
@@ -294,7 +328,7 @@ function getPositions(company: Record<string, unknown>, companyLabel: string, co
       ),
     };
     if (raw.dates_worked != null && raw.dates_worked !== "") {
-      position.dates_worked = parseDatesWorked(raw.dates_worked, owner);
+      position.dates_worked = parseDateRange(raw.dates_worked, owner);
     }
     return [position];
   });
@@ -346,6 +380,7 @@ export function normalizeResume(raw: RawResume): ResumeData {
     skills: getSkills(raw),
     certifications: getCertifications(raw),
     companies: getCompanies(raw),
+    projects: getProjects(raw),
     contact_info: getContactInfo(raw),
   };
 }

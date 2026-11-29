@@ -41,6 +41,17 @@ export interface Position {
   achievements: string[];
 }
 
+export interface Project {
+  name: string;
+  /** Always an http(s) URL; a bare domain in the YAML gets https:// added. When set, the name links to it. */
+  url?: string;
+  /** Left out when the YAML has no dates for this project. */
+  dates?: DateRange;
+  description: string;
+  technologies: string[];
+  achievements: string[];
+}
+
 export interface ContactInfo {
   linkedin?: string;
   github?: string;
@@ -74,5 +85,6 @@ export interface ResumeData {
   skills: Skill[];
   certifications: Certification[];
   companies: Company[];
+  projects: Project[];
   contact_info: ContactInfo;
 }
