@@ -4,7 +4,7 @@
 not yet published to npm (`"private": true` stays until Ryan decides to publish from his npm account).
 
 Its first user is Ryan's personal site (`~/projects/my-blog`, `github.com/rawlingsr/blog`), which installs it from
-GitHub: `"yaml-to-resume": "github:rawlingsr/yaml-to-resume#semver:^0.2.0"`.
+GitHub: `"yaml-to-resume": "github:rawlingsr/yaml-to-resume#semver:^0.3.0"`.
 
 ## Commands
 

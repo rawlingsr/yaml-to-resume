@@ -13,8 +13,8 @@ Write your resume once in YAML, and render it as a web page you can print to PDF
 `yaml-to-resume` isn't on npm yet. Install it from GitHub, pinned to a release:
 
 ```sh
-npm install github:rawlingsr/yaml-to-resume#semver:^0.2.0
-# or: pnpm add github:rawlingsr/yaml-to-resume#semver:^0.2.0
+npm install github:rawlingsr/yaml-to-resume#semver:^0.3.0
+# or: pnpm add github:rawlingsr/yaml-to-resume#semver:^0.3.0
 # React is only needed for the components:
 npm install react
 ```
