@@ -97,8 +97,18 @@
   }
 }
 
-/* Printing: keep each company, position, and section together on one page where possible */
+/* Cover letter: it has its own page, so its paragraphs can be roomier than the resume's */
+.resume-cover-letter-body p {
+  margin-block: 1em;
+}
+
+/* Printing: the cover letter gets its own page, and each company, position, and section is kept
+   together on one page where possible */
 @media print {
+  .resume-cover-letter {
+    break-after: page;
+  }
+
   .resume-company-summary,
   .resume-company-summary > *,
   .resume-position,

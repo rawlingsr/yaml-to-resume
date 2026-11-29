@@ -58,7 +58,7 @@ src/types.ts      # School, Skill, Certification, Company, Position, ContactInfo
 src/normalize.ts  # asList/asMapping/asText/asUrl shape checks, parseDate, parseDateRange, parseHttpUrl, deepMerge, getters, normalizeResume
 src/parse.ts      # parseResumeYaml(text, overrideText?): YAML → merged RawResume
 src/format.ts     # monthYear, formatDateRange, contactLinks (contact URL rules + validation)
-src/react/        # "./react" entry: Resume, ResumeHeader, ContactLinks, Introduction, Education, Experience, Projects, Skills, Certifications
+src/react/        # "./react" entry: Resume, ResumeHeader, ContactLinks, CoverLetter, Introduction, Education, Experience, Projects, Skills, Certifications
 src/styles.css    # "./styles.css" entry: optional default styles for the components, incl. print page breaks
 test/             # tests + fixtures (see Tests)
 examples/         # resume.yaml + resume.override.yaml: fictional template users copy; shipped and tested
@@ -97,6 +97,9 @@ dist/             # build output, gitignored
   URL or bare domain, like `website`). `dates` uses `parseDateRange` with `field = "dates"`, so errors say
   `dates for project "X"`; missing → left out. `description` defaults to `""`, `technologies`/`achievements` to `[]`.
   `<Projects>` shares `TimeSpan` (`src/react/time-span.tsx`) with `<Experience>`.
+- `<CoverLetter header? className?>` (`src/react/cover-letter.tsx`) is layout only: `header`, then `children` in
+  `.resume-cover-letter-body`. The site loads and renders the letter (no Markdown or file reading in the package, by
+  design); `styles.css` adds `break-after: page` in print and roomier body paragraphs.
 - `hidden: true` on a mapping entry (company, position, school, project, skill group, certification) drops it at load time,
   before any other validation (`isHidden` in `normalize.ts`). Only a boolean is accepted; anything else throws.
   Plain-string entries can't be hidden.

@@ -1,5 +1,6 @@
 export { Certifications } from "./certifications";
 export { ContactLinks, type RenderContactIcon } from "./contact-links";
+export { CoverLetter } from "./cover-letter";
 export { Education } from "./education";
 export { Experience } from "./experience";
 export { Introduction } from "./introduction";

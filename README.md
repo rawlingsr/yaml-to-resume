@@ -177,6 +177,7 @@ From `yaml-to-resume/react`:
 - **`<Resume resume sections? className? introHeadingClassName?>`** renders the body. `sections` sets the order and which sections appear: any of `"intro"`, `"education"`, `"experience"`, `"projects"`, `"skills"`, `"certifications"` (default: all six, in that order). A section whose list is empty (and the intro, when there's no summary or objective) renders nothing.
 - **`<ResumeHeader name target_position? contact_info? logo? homeHref? renderIcon?>`** shows your name, title and contact links. `logo` is any React node (e.g. your `<Image>`); `homeHref` is where the name links (default `/`); pass `homeHref={null}` for no link, e.g. on a cover letter.
 - **`<ContactLinks info renderIcon?>`** shows just the contact links, e.g. for a contact page.
+- **`<CoverLetter header? className?>`** lays out a cover letter: the header, then the letter you pass as children. See [Cover letters](#cover-letters).
 - The sections on their own: `Introduction`, `Experience`, `Education`, `Projects`, `Skills` and `Certifications`.
 
 **Icons:** the package ships no icon set. Pass `renderIcon` to `<ResumeHeader>` or `<ContactLinks>` to add your own:
@@ -198,6 +199,7 @@ From `yaml-to-resume/react`:
 - `.resume-skills`, `.resume-skill-list` (names), `.resume-skill-list-keywords`, `.resume-skill-keywords` (groups)
 - `.resume-projects`, `.resume-project`, `.resume-project-header`, `.resume-project-technologies`
 - `.resume-certifications`, `.resume-certification-list`
+- `.resume-cover-letter`, `.resume-cover-letter-body`
 - `.resume-contact`, `.resume-contact-btn`, `.resume-contact-text`
 - `.resume-description`
 
@@ -217,13 +219,40 @@ for (const company of resume.companies) {
 console.log(contactLinks(resume.contact_info)); // [{ type, label, value, href }, ...]
 ```
 
-`normalizeResume` and `loadResume` return a `ResumeData`. That type and the others (`Company`, `Position`, `School`, `Skill`, `Certification`, `ContactInfo`, `DateRange`) are exported from the main entry. A `DateRange` is `[start, end]`, and an `end` of `null` means "Present".
+`normalizeResume` and `loadResume` return a `ResumeData`. That type and the others (`Company`, `Position`, `School`, `Project`, `Skill`, `Certification`, `ContactInfo`, `DateRange`) are exported from the main entry. A `DateRange` is `[start, end]`, and an `end` of `null` means "Present".
 
 In Node, `yaml-to-resume/node` also has `readResumeYaml({ file, overrideFile })`, which reads and merges the files but doesn't validate them.
 
 ## Printing to PDF
 
 Open the page in a browser and print it, choosing "Save as PDF". With `styles.css` loaded, each job, position and section is kept together on one page where possible.
+
+### Cover letters
+
+`<CoverLetter>` puts a letter before the resume. When printed with `styles.css`, the letter gets its own page and the resume starts on the next one. You load and render the letter's text yourself, so any format works. For example, a Markdown file rendered with [`react-markdown`](https://github.com/remarkjs/react-markdown):
+
+```tsx
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+import Markdown from "react-markdown";
+import { CoverLetter, Resume, ResumeHeader } from "yaml-to-resume/react";
+
+// In a server component, after loading `resume`:
+const letter = await readFile(join(process.cwd(), "content", "cover-letter.md"), "utf8");
+const you = { name: resume.name, target_position: resume.target_position, contact_info: resume.contact_info };
+
+return (
+  <>
+    <CoverLetter header={<ResumeHeader {...you} homeHref={null} />}>
+      <Markdown>{letter}</Markdown>
+    </CoverLetter>
+    <ResumeHeader {...you} />
+    <Resume resume={resume} />
+  </>
+);
+```
+
+`homeHref={null}` keeps the name on the letter from being a link. A letter usually names the company, so keep it out of version control if your repository is public, or keep one per application.
 
 Tip: the browser uses the page title as the default PDF filename, so set it to something like `"Alex Rivera - Software Engineer"`. In Next.js, return it as `title` from `generateMetadata`.
 

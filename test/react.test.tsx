@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { normalizeResume } from "../src/index";
-import { ContactLinks, Resume, ResumeHeader } from "../src/react/index";
+import { ContactLinks, CoverLetter, Resume, ResumeHeader } from "../src/react/index";
 
 const resume = normalizeResume({
   name: "Sample Person",
@@ -225,6 +225,36 @@ describe("<ContactLinks>", () => {
 
   it("renders nothing for missing contact info", () => {
     expect(html(<ContactLinks info={null} />)).toBe("");
+  });
+});
+
+describe("<CoverLetter>", () => {
+  it("renders the header, then the letter inside a body wrapper", () => {
+    const markup = html(
+      <CoverLetter header={<header>Head</header>}>
+        <p>Dear hiring team,</p>
+      </CoverLetter>,
+    );
+    expect(markup).toBe(
+      '<section class="resume-cover-letter"><header>Head</header>' +
+      '<div class="resume-cover-letter-body"><p>Dear hiring team,</p></div></section>',
+    );
+  });
+
+  it("adds a caller's className and works without a header", () => {
+    expect(html(<CoverLetter className="mine">Hi</CoverLetter>)).toBe(
+      '<section class="resume-cover-letter mine"><div class="resume-cover-letter-body">Hi</div></section>',
+    );
+  });
+
+  it("pairs with a ResumeHeader that doesn't link the name", () => {
+    const markup = html(
+      <CoverLetter header={<ResumeHeader name="Sample Person" homeHref={null} />}>
+        <p>Letter</p>
+      </CoverLetter>,
+    );
+    expect(markup).toContain('<div class="resume-header-home"><div><h1>Sample Person</h1></div></div>');
+    expect(markup).not.toContain("<a");
   });
 });
 
